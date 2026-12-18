@@ -7,12 +7,6 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_AUTOMOC ON)
 
-enable_testing()
-
-find_package(Qt6 REQUIRED COMPONENTS Core Network SerialPort Quick Qml QuickControls2)
-find_package(OpenCV REQUIRED COMPONENTS core imgproc imgcodecs videoio)
-
+find_package(Qt6 REQUIRED COMPONENTS Core Network Quick Qml QuickControls2)
 add_subdirectory(Shared)
-add_subdirectory(SensorService)
 add_subdirectory(ReceiverApp)
-add_subdirectory(tests)

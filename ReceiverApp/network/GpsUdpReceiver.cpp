@@ -16,6 +16,8 @@ GpsUdpReceiver::GpsUdpReceiver(const ReceiverConfig &config, QObject *parent)
 
 bool GpsUdpReceiver::start(QString &error)
 {
+    if (socket_.state() == QAbstractSocket::BoundState)
+        return true;
     if (!socket_.bind(QHostAddress(config_.bindAddress), config_.gpsPort)) {
         error = QStringLiteral("GPS UDP bind %1:%2 failed: %3")
                     .arg(config_.bindAddress).arg(config_.gpsPort).arg(socket_.errorString());

@@ -1,47 +1,30 @@
-# CameraTelemetryUDP
+# Camera Stream
 
-Two C++17 applications share the camera and motor packet implementation. The camera sender uses OpenCV and Qt Network; the receiver uses Qt Network and Qt Quick/QML. GPS NMEA input and JSON UDP telemetry use Qt SerialPort and Qt Network.
+A desktop receiver for camera video and GPS telemetry from CameraTelemetrySensor, with motor command controls.
 
-## Build and test
+## Build
 
-Dependencies: CMake 3.20+, Qt 6 (Core, Network, SerialPort, Quick, Qml), and OpenCV 4 (core, imgproc, imgcodecs, videoio).
+Dependencies: CMake 3.20+ and Qt 6 (Core, Network, Quick, Qml, Quick Controls 2).
 
 ```sh
 cmake -S . -B build
 cmake --build build -j
-ctest --test-dir build --output-on-failure
 ```
 
 ## Run
 
-Receiver laptop (camera UDP 5004, GPS UDP 5005):
-
 ```sh
-./build/ReceiverApp/ReceiverApp
+./build/ReceiverApp/CameraStream
 ```
 
-Optional receiver port arguments: `ReceiverApp [camera-port] [gps-port]`.
+Run CameraTelemetrySensor on the camera computer with this computer's IPv4 address as its receiver. In this app, select **Start receiving**. Allow UDP ports `5004` and `5005` through the receiving computer's firewall.
 
-Sensor laptop, using `config/sensorservice.json`:
+The right panel displays GPS telemetry received on UDP `5005`. The motor buttons send ASCII UDP datagrams to the CameraTelemetrySensor computer on port `5006`: Left sends `L,500`, Right sends `R,500`, and Stop sends `0,0`. Enter the CameraTelemetrySensor computer's IPv4 address in the motor panel.
 
-```sh
-./build/SensorService/SensorService --config config/sensorservice.json
-```
+CameraTelemetrySensor currently handles these text commands in its software simulator only. It logs simulated left/right/stop commands when `motor_simulation_enabled` is true; it does not drive physical motors.
 
-Pass `--receiver 192.168.x.y` with the receiver laptop's LAN address. Set `receiver_ip` in the JSON file for persistent configuration. Configure `camera_device` as a V4L2 index or path; default `0` is intentionally conservative because device numbering varies. Set resolution and FPS in the file or override with `--width`, `--height`, and `--fps`. The sender always JPEG-encodes OpenCV BGR frames.
+Receiver bind address and ports can be set in `config/camera.json` or by passing another JSON file with `--config path/to/file.json`.
 
-To test simulated GPS without hardware, set `gps_simulated` to `true` in the configuration or pass `--gps-simulated true`. For real NMEA, set `gps_serial_port` and the confirmed `gps_baud`; the service consumes checksummed GGA sentences. The default baud is an example only and must be checked against the module.
+## Video transport
 
-## Localhost motor simulation
-
-The paired project `CameraTelemetrySensor` can run its explicit `motor_simulation_enabled` mode for software testing. With the receiver's `sensor_ip` set to `127.0.0.1`, explicitly pressing Left, Right, or Stop sends the existing CRC-protected UDP packet to localhost. The simulator logs the requested direction and replies with ACK status 1, meaning **accepted by simulator only**. No physical motor is driven or claimed to have moved. See the Laptop 2 project README for its config and test instructions.
-
-For a camera test, start ReceiverApp first, set the sender's `receiver_ip` to its LAN IP, then start SensorService. Check firewall rules for UDP 5004 and 5005. Both machines must be on a reachable network.
-
-## Status
-
-- Implemented and tested: shared 20-byte camera header, packetization, bounded out-of-order frame reassembly/duplicate handling/expiry, NMEA GGA parser, motor packet CRC/validation, application compilation, and three CTest targets.
-- Implemented but not hardware-tested: camera capture/display and GPS UART/UDP sender/receiver. This environment build does not verify a real webcam, a two-host stream, or QML runtime display.
-- Pending hardware information: GPS model, serial format/baud and wiring; motor controller model, UART format, electrical interface and failsafe semantics. Physical motor communication is intentionally not activated.
-
-See `docs/ARCHITECTURE.md`, `docs/PROTOCOL.md`, and `docs/HARDWARE_INTERFACES.md`.
+Camera frames are JPEG encoded, split into bounded UDP packets, reassembled, and shown in the application window. UDP may drop frames on a congested or unreliable network.

@@ -36,11 +36,11 @@ private:
 int main(int argc, char **argv)
 {
     QGuiApplication app(argc, argv);
-    QCoreApplication::setApplicationName(QStringLiteral("CameraTelemetryUDP Receiver"));
+    QCoreApplication::setApplicationName(QStringLiteral("Camera Stream"));
     QCommandLineParser parser;
     parser.addHelpOption();
     parser.addOption({QStringLiteral("config"), QStringLiteral("Receiver JSON configuration"),
-                      QStringLiteral("path"), QStringLiteral("config/receiver.laptop1.json")});
+                      QStringLiteral("path"), QStringLiteral("config/camera.json")});
     parser.process(app);
 
     ReceiverConfig config;
@@ -50,20 +50,19 @@ int main(int argc, char **argv)
         return 2;
     }
     ReceiverController controller(config);
-    if (!controller.start(error)) {
-        qCritical().noquote() << error;
-        return 3;
-    }
-
+    if (!controller.start(error))
+        qWarning().noquote() << error;
     QQmlApplicationEngine engine;
     auto *cameraProvider = new CameraProvider;
     engine.addImageProvider(QStringLiteral("camera"), cameraProvider);
     QObject::connect(&controller, &ReceiverController::cameraImageChanged,
                      &app, [&controller, cameraProvider] { cameraProvider->setImage(controller.cameraImage()); });
+    QObject::connect(&controller, &ReceiverController::cameraSenderIpChanged,
+                     &app, [&controller] { qInfo() << "Camera stream sender IP:" << controller.cameraSenderIp(); });
     engine.rootContext()->setContextProperty(QStringLiteral("receiver"), &controller);
     engine.load(QUrl(QStringLiteral("qrc:/main.qml")));
     if (engine.rootObjects().isEmpty())
         return 4;
-    qInfo() << "ReceiverApp started with config" << parser.value(QStringLiteral("config"));
+    qInfo() << "Camera Stream started with config" << parser.value(QStringLiteral("config"));
     return app.exec();
 }

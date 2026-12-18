@@ -18,7 +18,8 @@ public:
     quint16 localPort() const { return socket_.localPort(); }
 
 signals:
-    void frameReceived(const QImage &image, quint32 frameId, quint16 packetCount);
+    void frameReceived(const QImage &image, quint32 frameId, quint16 packetCount,
+                       const QHostAddress &senderAddress);
     void statusChanged(const QString &status);
     void errorOccurred(const QString &error);
 

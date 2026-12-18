@@ -110,7 +110,7 @@ void CameraUdpReceiver::readPendingDatagrams()
         lastFrameAtMs_ = QDateTime::currentMSecsSinceEpoch();
         lastFrameId_ = header.frameId;
         lastChunkCount_ = header.totalChunks;
-        emit frameReceived(image, lastFrameId_, lastChunkCount_);
+        emit frameReceived(image, lastFrameId_, lastChunkCount_, sender);
         refreshStatus();
     }
 }

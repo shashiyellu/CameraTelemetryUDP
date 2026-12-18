@@ -1,0 +1,14 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Build CameraStream",
+      "type": "process",
+      "command": "cmake",
+      "args": ["--build", "${workspaceFolder}/build", "--target", "CameraStream", "-j2"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": "$gcc",
+      "group": { "kind": "build", "isDefault": true }
+    }
+  ]
+}

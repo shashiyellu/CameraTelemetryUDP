@@ -1,0 +1,8 @@
+{
+  "bind_address": "0.0.0.0",
+  "camera_port": 5004,
+  "gps_port": 5005,
+  "motor_command_port": 5006,
+  "camera_timeout_ms": 2000,
+  "gps_stale_ms": 5000
+}
